@@ -1,75 +1,133 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VATBLE Maxime</title>
+  <title>VATBLE Maxime - Prog multimédia</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b, #0b0b14 60%);
+      color: #e5e7eb;
+    }
+    header {
+      text-align: center;
+      padding: 40px 20px 20px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      background: linear-gradient(90deg, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    header p { margin: 8px 0 0; color: #9ca3af; }
+    header a { color: #c4b5fd; text-decoration: none; }
+    header a:hover { text-decoration: underline; }
+
+    #grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+    .carte {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 18px;
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .carte:hover { transform: translateY(-3px); border-color: #a78bfa; }
+    .carte h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .carte a {
+      display: block;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: rgba(167, 139, 250, 0.12);
+      color: #e9d5ff;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+    .carte a:hover { background: rgba(167, 139, 250, 0.35); }
+    .vide { color: #6b7280; font-size: 0.9rem; }
+    #etat { text-align: center; color: #9ca3af; }
+  </style>
 </head>
 <body>
-  <h1>VATBLE Maxime</h1>
-  <p><a href="https://github.com/MaximeVTB/vatble_maxime">GitHub repository</a></p>
+  <header>
+    <h1>VATBLE Maxime</h1>
+    <p>Sensibilisation à la programmation multimédia — <a href="https://github.com/MaximeVTB/vatble_maxime" target="_blank">GitHub repository</a></p>
+  </header>
+
+  <p id="etat">Chargement des exercices...</p>
+  <div id="grille"></div>
+
+  <script>
+    // Le repo GitHub : la page liste automatiquement tous les dossiers qui contiennent un index.html
+    const USER = 'MaximeVTB';
+    const REPO = 'vatble_maxime';
+    const BRANCHE = 'main';
+
+    const grille = document.getElementById('grille');
+    const etat = document.getElementById('etat');
+
+    // Tri "naturel" : TD2 avant TD10, Exo2 avant Exo10
+    const trier = (a, b) => a.localeCompare(b, 'fr', { numeric: true });
+
+    fetch(`https://api.github.com/repos/${USER}/${REPO}/git/trees/${BRANCHE}?recursive=1`)
+      .then((r) => r.json())
+      .then((data) => {
+        // Toutes les pages index.html (sauf celle-ci à la racine)
+        const pages = data.tree
+          .filter((f) => f.type === 'blob' && f.path.endsWith('index.html') && f.path !== 'index.html')
+          .map((f) => f.path.slice(0, -'index.html'.length)); // ex: "TD1/Exo1/"
+
+        // Tous les dossiers de premier niveau (pour afficher aussi ceux encore vides)
+        const dossiers = data.tree
+          .filter((f) => f.type === 'tree' && !f.path.includes('/'))
+          .map((f) => f.path)
+          .sort(trier);
+
+        dossiers.forEach((dossier) => {
+          const exos = pages.filter((p) => p.startsWith(dossier + '/')).sort(trier);
+
+          const carte = document.createElement('div');
+          carte.className = 'carte';
+          carte.innerHTML = `<h2>${dossier}</h2>`;
+
+          if (exos.length === 0) {
+            carte.innerHTML += '<p class="vide">Pas encore d\'exercice</p>';
+          }
+
+          exos.forEach((chemin) => {
+            const lien = document.createElement('a');
+            lien.href = encodeURI(chemin);
+            lien.target = '_blank'; // ouvre dans un nouvel onglet
+            // Nom affiché : le sous-dossier (ex: "Exo1"), ou le dossier lui-même
+            const morceaux = chemin.split('/').filter(Boolean);
+            lien.textContent = morceaux.length > 1 ? morceaux.slice(1).join(' / ') : 'Ouvrir';
+            carte.appendChild(lien);
+          });
+
+          grille.appendChild(carte);
+        });
+
+        etat.textContent = '';
+      })
+      .catch((err) => {
+        etat.textContent = 'Impossible de charger la liste des exercices.';
+        console.log(err);
+      });
+  </script>
 </body>
-
-<body>
-    <h1>Exercice de Géolocalisation</h1>
-    <h2>Exercice 1 : Géolocalisation</h2>
-
-    <div class="card">
-        <h2>1. Position unique (getCurrentPosition)</h2>
-        <div id="current-pos">Recherche en cours...</div>
-    </div>
-
-    <div class="card">
-        <h2>2. Suivi en continu (watchPosition)</h2>
-        <div id="watch-pos">En attente de mouvement...</div>
-    </div>
-
-    <p style="font-size: 0.85rem; color: #666;">Source : <a href="https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API/Using_the_Geolocation_API" target="_blank">MDN Web Docs</a></p>
-
-    <script>
-        function formaterPosition(pos) {
-            const c = pos.coords;
-            const date = new Date(pos.timestamp).toLocaleString('fr-FR');
-            return `
-                <ul>
-                    <li><strong>Latitude :</strong> ${c.latitude}</li>
-                    <li><strong>Longitude :</strong> ${c.longitude}</li>
-                    <li><strong>Altitude :</strong> ${c.altitude !== null ? c.altitude + ' m' : 'Non disponible'}</li>
-                    <li><strong>Précision :</strong> ${c.accuracy} m</li>
-                    <li><strong>Vitesse :</strong> ${c.speed !== null ? c.speed + ' m/s' : 'Non disponible'}</li>
-                    <li><strong>Date :</strong> ${date}</li>
-                </ul>
-            `;
-        }
-
-        function gererErreur(err) {
-            return `<p style="color: red;">Erreur ${err.code} : ${err.message}</p>`;
-        }
-
-        const options = { 
-            enableHighAccuracy: true, 
-            timeout: 10000, 
-            maximumAge: 0 
-        };
-
-        if ("geolocation" in navigator) {
-            // Méthode 1 : Position unique
-            navigator.geolocation.getCurrentPosition(
-                (pos) => { document.getElementById('current-pos').innerHTML = formaterPosition(pos); },
-                (err) => { document.getElementById('current-pos').innerHTML = gererErreur(err); },
-                options
-            );
-
-            // Méthode 2 : Suivi en continu
-            navigator.geolocation.watchPosition(
-                (pos) => { document.getElementById('watch-pos').innerHTML = formaterPosition(pos); },
-                (err) => { document.getElementById('watch-pos').innerHTML = gererErreur(err); },
-                options
-            );
-        } else {
-            document.body.innerHTML += "<p style='color: red;'>La géolocalisation n'est pas supportée par votre navigateur.</p>";
-        }
-    </script>
-</body>
-
 </html>
