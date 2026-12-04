@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TD1 - Exo1 : Géolocalisation</title>
+  <style>
+    body { font-family: sans-serif; padding: 10px; }
+    .bloc { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>TD1 - Exercice 1 : Géolocalisation</h1>
+
+  <div class="bloc">
+    <h2>getCurrentPosition()</h2>
+    <div id="current">En attente...</div>
+  </div>
+
+  <div class="bloc">
+    <h2>watchPosition()</h2>
+    <div id="watch">En attente...</div>
+  </div>
+
+  <script>
+    const options = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
+
+    // Affiche les infos d'une position dans un élément
+    function afficher(id, pos) {
+      const c = pos.coords;
+      document.getElementById(id).innerHTML =
+        'Latitude : ' + c.latitude + '<br>' +
+        'Longitude : ' + c.longitude + '<br>' +
+        'Altitude : ' + (c.altitude !== null ? c.altitude + ' m' : 'non disponible') + '<br>' +
+        'Précision : ' + c.accuracy + ' m<br>' +
+        'Vitesse : ' + (c.speed !== null ? c.speed + ' m/s' : 'non disponible') + '<br>' +
+        'Date : ' + new Date(pos.timestamp).toLocaleString();
+    }
+
+    function erreur(id, err) {
+      document.getElementById(id).innerHTML = 'Erreur (' + err.code + ') : ' + err.message;
+    }
+
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => afficher('current', pos),
+        (err) => erreur('current', err),
+        options
+      );
+
+      navigator.geolocation.watchPosition(
+        (pos) => afficher('watch', pos),
+        (err) => erreur('watch', err),
+        options
+      );
+    } else {
+      document.getElementById('current').innerHTML = 'Géolocalisation non supportée';
+      document.getElementById('watch').innerHTML = 'Géolocalisation non supportée';
+    }
+  </script>
+</body>
+</html>
