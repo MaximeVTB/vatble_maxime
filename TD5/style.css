@@ -1,0 +1,71 @@
+:root {
+  --bg: #0b1220; --panel: rgba(10, 18, 32, .74); --line: rgba(150, 180, 220, .2);
+  --text: #e6edf6; --dim: #8a9bb2; --ok: #5ee08a; --warn: #ffd166; --bad: #ff6b6b; --cyan: #4cc9f0;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+#c { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; }
+
+#hud {
+  position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+#hud[hidden], .overlay[hidden] { display: none; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+button {
+  pointer-events: auto; font: inherit; color: var(--text); background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer;
+}
+button:active { transform: scale(.97); }
+
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.chips { display: flex; gap: 6px; margin-bottom: 6px; }
+.chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; min-height: 0; }
+button.chip { background: transparent; min-height: 30px; color: var(--dim); }
+.chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); }
+.chip.off { color: var(--dim); } .chip.on { color: var(--cyan); }
+#heading { font-weight: 600; font-variant-numeric: tabular-nums; }
+#coords { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+.right { text-align: right; }
+.score b { font-size: 28px; font-variant-numeric: tabular-nums; }
+.score small { color: var(--dim); margin-left: 4px; }
+#timer { font-size: 18px; font-variant-numeric: tabular-nums; }
+#timer.low { color: var(--bad); }
+#mult { color: var(--warn); font-size: 12px; min-height: 16px; }
+.row { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.row button { padding: 6px 10px; min-height: 36px; font-size: 12px; }
+
+.bottom { display: flex; flex-direction: column; gap: 8px; }
+.readout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; }
+.readout span { display: block; font-size: 11px; color: var(--dim); }
+.readout b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.lockbar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.lockbar i { display: block; height: 100%; width: 0; background: var(--ok); }
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.modes button.on, #tiltBtn[aria-pressed="true"] { background: var(--cyan); color: #04121c; border-color: transparent; font-weight: 700; }
+
+#toast {
+  position: fixed; left: 50%; top: 28%; transform: translate(-50%, -8px); max-width: 86vw; text-align: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px;
+  opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 9, 16, .7); padding: 20px; }
+.card {
+  max-width: 420px; background: #0f1a2c; border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.card h1, .card h2 { margin: 0 0 4px; }
+.card p { margin: 0; color: #b9c6d8; }
+.primary { background: var(--warn); color: #1b1300; border: 0; font-weight: 700; }
+.card .fine { font-size: 12px; color: var(--dim); }
+.fatal { padding: 40px; text-align: center; }

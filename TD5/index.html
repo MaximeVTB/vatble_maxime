@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1220">
+  <title>Beacon Relay</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="hud" hidden>
+    <div class="top">
+      <div class="panel">
+        <div class="chips">
+          <span id="gpsChip" class="chip off">GPS</span>
+          <span id="oriChip" class="chip off">Gyro</span>
+          <button id="simChip" class="chip">Sim</button>
+        </div>
+        <div id="heading">—</div>
+        <div id="coords">—</div>
+      </div>
+      <div class="panel right">
+        <div class="score"><b id="score">0</b><small>pts</small></div>
+        <div id="timer">2:00</div>
+        <div id="mult"></div>
+        <div class="row">
+          <button id="muteBtn">Sound on</button>
+          <button id="recalBtn">Recalibrate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="panel readout">
+        <div><span>Aim error</span><b id="errOut">—</b></div>
+        <div><span>Beacon</span><b id="distOut">—</b></div>
+        <div><span>Bearing</span><b id="brgOut">—</b></div>
+        <div><span>Tolerance</span><b id="tolOut">—</b></div>
+      </div>
+      <div class="lockbar" aria-label="Lock progress"><i id="lockFill"></i></div>
+      <div class="modes" role="radiogroup" aria-label="Manipulation mode">
+        <button data-mode="rotate" class="on" role="radio" aria-checked="true">Rotate</button>
+        <button data-mode="move" role="radio" aria-checked="false">Move</button>
+        <button data-mode="scale" role="radio" aria-checked="false">Scale</button>
+        <button id="tiltBtn" aria-pressed="false">Tilt aim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <div id="start" class="overlay">
+    <div class="card">
+      <h1>Beacon Relay</h1>
+      <p>Signal beacons drop at real GPS coordinates around you. Aim your relay dish at the glowing orb and hold steady to lock on.</p>
+      <p><b>Tilt aim</b> points the dish with your phone: face the beacon's real compass bearing and raise the phone to its height. Walk within 15 m of a beacon for ×3 points.</p>
+      <p>Drag the dish to aim, move or scale it. Drag empty space to orbit, pinch or scroll to zoom. A bigger dish is easier to lock but scores less.</p>
+      <button id="startSensors" class="primary">Start · enable sensors</button>
+      <button id="startSim">Desktop / simulated mode</button>
+      <p class="fine">Simulated: W A S D walk, arrow keys aim. Sensors need HTTPS (or localhost).</p>
+    </div>
+  </div>
+
+  <div id="over" class="overlay" hidden>
+    <div class="card">
+      <h2>Signal lost</h2>
+      <p id="overText"></p>
+      <button id="againBtn" class="primary">Play again</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
